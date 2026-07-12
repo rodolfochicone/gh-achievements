@@ -1,8 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-usuario="${1:-$(gh api user --jq .login)}"
-
 prs_mergeados() {
   gh api -X GET search/issues -f q="type:pr is:merged author:$1" --jq '.total_count'
 }
@@ -43,14 +41,22 @@ nao_calculaveis=(
   "Public Sponsor|patrocinar alguem via GitHub Sponsors"
 )
 
-echo "Achievements de $usuario"
-echo
-echo "Calculados pela API:"
-progresso "Pull Shark" "$(prs_mergeados "$usuario")" 2 16 128 1024
-progresso "Starstruck" "$(maior_numero_de_estrelas "$usuario")" 16 128 512 4096
+main() {
+  local usuario="${1:-$(gh api user --jq .login)}"
 
-echo
-echo "Confira manualmente em github.com/$usuario?tab=achievements:"
-for entrada in "${nao_calculaveis[@]}"; do
-  printf '  %-20s %s\n' "${entrada%%|*}" "${entrada#*|}"
-done
+  echo "Achievements de $usuario"
+  echo
+  echo "Calculados pela API:"
+  progresso "Pull Shark" "$(prs_mergeados "$usuario")" 2 16 128 1024
+  progresso "Starstruck" "$(maior_numero_de_estrelas "$usuario")" 16 128 512 4096
+
+  echo
+  echo "Confira manualmente em github.com/$usuario?tab=achievements:"
+  for entrada in "${nao_calculaveis[@]}"; do
+    printf '  %-20s %s\n' "${entrada%%|*}" "${entrada#*|}"
+  done
+}
+
+if [[ ${BASH_SOURCE[0]} == "$0" ]]; then
+  main "$@"
+fi

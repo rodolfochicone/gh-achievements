@@ -1,0 +1,41 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+usuario="${1:-$(gh api user --jq .login)}"
+
+prs_mergeados() {
+  gh api -X GET search/issues -f q="type:pr is:merged author:$1" --jq '.total_count'
+}
+
+maior_numero_de_estrelas() {
+  gh api "users/$1/repos?per_page=100&type=owner" \
+    --jq '[.[] | select(.fork | not) | .stargazers_count] | max // 0'
+}
+
+progresso() {
+  local nome=$1 valor=$2
+  shift 2
+  local niveis=("$@") nivel_atual=0 proximo_nivel=""
+
+  for limite in "${niveis[@]}"; do
+    if ((valor >= limite)); then
+      nivel_atual=$((nivel_atual + 1))
+    elif [[ -z $proximo_nivel ]]; then
+      proximo_nivel=$limite
+    fi
+  done
+
+  if ((nivel_atual == 0)); then
+    printf '  %-20s nao conquistado  (%d de %d)\n' "$nome" "$valor" "$proximo_nivel"
+  elif [[ -z $proximo_nivel ]]; then
+    printf '  %-20s x%d  nivel maximo\n' "$nome" "$nivel_atual"
+  else
+    printf '  %-20s x%d  faltam %d para o x%d\n' \
+      "$nome" "$nivel_atual" "$((proximo_nivel - valor))" "$((nivel_atual + 1))"
+  fi
+}
+
+echo "Achievements de $usuario"
+echo
+progresso "Pull Shark" "$(prs_mergeados "$usuario")" 2 16 128 1024
+progresso "Starstruck" "$(maior_numero_de_estrelas "$usuario")" 16 128 512 4096

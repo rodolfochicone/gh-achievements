@@ -35,7 +35,22 @@ progresso() {
   fi
 }
 
+nao_calculaveis=(
+  "YOLO|mergear um pull request sem nenhum review"
+  "Quickdraw|fechar uma issue ou PR em ate 5 minutos apos abrir"
+  "Pair Extraordinaire|commit com Co-authored-by mergeado via PR"
+  "Galaxy Brain|2 respostas aceitas em GitHub Discussions"
+  "Public Sponsor|patrocinar alguem via GitHub Sponsors"
+)
+
 echo "Achievements de $usuario"
 echo
+echo "Calculados pela API:"
 progresso "Pull Shark" "$(prs_mergeados "$usuario")" 2 16 128 1024
 progresso "Starstruck" "$(maior_numero_de_estrelas "$usuario")" 16 128 512 4096
+
+echo
+echo "Confira manualmente em github.com/$usuario?tab=achievements:"
+for entrada in "${nao_calculaveis[@]}"; do
+  printf '  %-20s %s\n' "${entrada%%|*}" "${entrada#*|}"
+done

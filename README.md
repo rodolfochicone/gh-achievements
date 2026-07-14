@@ -1,5 +1,7 @@
 # gh-achievements
 
+[![Sponsors](https://img.shields.io/github/sponsors/rodolfochicone?label=Sponsors&color=ea4aaa&logo=githubsponsors&logoColor=white)](https://github.com/sponsors/rodolfochicone)
+
 Descobre quais GitHub Achievements você já conquistou e o que falta para os próximos.
 
 A API do GitHub não expõe os achievements de um perfil. O que ela expõe são os
